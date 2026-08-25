@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
+import '../../../core/network/supabase_service.dart';
 
 class FeedbackScreen extends StatefulWidget {
   const FeedbackScreen({super.key});
@@ -44,12 +45,20 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     }
 
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 500));
+
+    final currentUserId = SupabaseService.instance.currentUser?.id;
+    await SupabaseService.instance.submitFeedback(
+      userId: currentUserId,
+      type: _selectedType,
+      subject: subject,
+      message: message,
+    );
 
     if (mounted) {
+      setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Terima kasih! Masukanmu sangat berharga untuk Fitaru.'),
+          content: Text('Terima kasih! Masukanmu berhasil dikirim ke tim Fitaru.'),
           backgroundColor: AppColors.textCharcoal,
         ),
       );
