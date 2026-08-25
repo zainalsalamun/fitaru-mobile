@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/providers/app_state_provider.dart';
+import '../../../core/services/notification_service.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -119,6 +120,12 @@ class ProfileScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     _buildNavRow(
+                      icon: Icons.notifications_active_outlined,
+                      title: 'Pengaturan Pengingat Santai',
+                      onTap: () => _showReminderSettingsModal(context),
+                    ),
+                    const Divider(height: 1, color: AppColors.borderSoft),
+                    _buildNavRow(
                       icon: Icons.feedback_outlined,
                       title: 'Kirim Masukan & Saran',
                       onTap: () => context.push('/feedback'),
@@ -204,6 +211,125 @@ class ProfileScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  void _showReminderSettingsModal(BuildContext context) {
+    bool waterReminder = true;
+    bool mealReminder = true;
+    bool weighInReminder = true;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Container(
+              padding: const EdgeInsets.all(24),
+              decoration: const BoxDecoration(
+                color: AppColors.bgWhite,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Pengingat Santai', style: AppTypography.cardTitle.copyWith(fontSize: 18)),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded, color: AppColors.textMutedGray),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Pengingat ramah untuk membantumu membangun kebiasaan tanpa paksaan.',
+                    style: AppTypography.bodySmall,
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Water reminder switch
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: AppColors.teal,
+                    secondary: const Icon(Icons.water_drop_outlined, color: AppColors.softBlue),
+                    title: const Text('Pengingat Minum Air'),
+                    subtitle: const Text('Pengingat hidrasi berkala setiap 2-3 jam'),
+                    value: waterReminder,
+                    onChanged: (val) {
+                      setModalState(() => waterReminder = val);
+                      NotificationService.instance.setWaterReminders(val);
+                    },
+                  ),
+                  const Divider(height: 16, color: AppColors.borderSoft),
+
+                  // Meal reminder switch
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: AppColors.teal,
+                    secondary: const Icon(Icons.restaurant_outlined, color: AppColors.teal),
+                    title: const Text('Pengingat Jadwal Makan'),
+                    subtitle: const Text('Sarapan (07:30), Siang (12:30), Malam (19:00)'),
+                    value: mealReminder,
+                    onChanged: (val) {
+                      setModalState(() => mealReminder = val);
+                      NotificationService.instance.setMealReminders(val);
+                    },
+                  ),
+                  const Divider(height: 16, color: AppColors.borderSoft),
+
+                  // Weigh-in reminder switch
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: AppColors.teal,
+                    secondary: const Icon(Icons.monitor_weight_outlined, color: AppColors.amber),
+                    title: const Text('Pengingat Hari Timbang'),
+                    subtitle: const Text('Senin & Kamis pagi untuk cek tren berat'),
+                    value: weighInReminder,
+                    onChanged: (val) {
+                      setModalState(() => weighInReminder = val);
+                      NotificationService.instance.setWeighInReminders(val);
+                    },
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Test notification button
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      await NotificationService.instance.showNotification(
+                        id: 999,
+                        title: 'Tes Pengingat Fitaru 🌿',
+                        body: 'Notifikasi pengingat santai berhasil diaktifkan di perangkatmu!',
+                      );
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Notifikasi tes berhasil dikirim.'),
+                            backgroundColor: AppColors.textCharcoal,
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.notifications_active_outlined, size: 20),
+                    label: const Text('Kirim Notifikasi Tes Sekarang'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.deepTeal,
+                      side: const BorderSide(color: AppColors.teal),
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
