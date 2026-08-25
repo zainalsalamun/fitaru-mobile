@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/network/supabase_service.dart';
 
 class TipsScreen extends StatefulWidget {
   const TipsScreen({super.key});
@@ -12,6 +13,7 @@ class TipsScreen extends StatefulWidget {
 
 class _TipsScreenState extends State<TipsScreen> {
   String _selectedCategory = 'all';
+  bool _isLoading = false;
 
   final List<Map<String, String>> _categories = [
     {'id': 'all', 'label': 'Semua'},
@@ -21,7 +23,7 @@ class _TipsScreenState extends State<TipsScreen> {
     {'id': 'mindset', 'label': 'Mindset'},
   ];
 
-  final List<Map<String, dynamic>> _articles = [
+  List<Map<String, dynamic>> _articles = [
     {
       'id': '1',
       'title': 'Kenapa Diet Ekstrem Selalu Berujung Gagal?',
@@ -63,6 +65,33 @@ class _TipsScreenState extends State<TipsScreen> {
       'icon': Icons.spa_outlined,
     },
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLiveArticles();
+  }
+
+  Future<void> _loadLiveArticles() async {
+    final liveArticles = await SupabaseService.instance.fetchPublishedArticles();
+    if (liveArticles.isNotEmpty && mounted) {
+      final List<Map<String, dynamic>> mapped = liveArticles.map((a) {
+        return {
+          'id': a['id'],
+          'title': a['title'] ?? 'Tips Fitaru',
+          'excerpt': a['summary'] ?? '',
+          'category': a['content_categories']?['slug'] ?? 'diet_santai',
+          'readTime': '3 menit',
+          'coverColor': AppColors.bgSoftMint,
+          'icon': Icons.article_outlined,
+        };
+      }).toList();
+
+      setState(() {
+        _articles = mapped;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
