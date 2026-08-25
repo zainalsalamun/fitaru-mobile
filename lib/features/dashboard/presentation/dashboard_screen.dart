@@ -23,7 +23,7 @@ class DashboardScreen extends ConsumerWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            await Future.delayed(const Duration(milliseconds: 400));
+            await notifier.refreshTodayData();
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
